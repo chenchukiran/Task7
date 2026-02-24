@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Product Dashboard</title>
+</head>
+<body>
+
+<h2>Product Dashboard</h2>
+
+<p id="loading"></p>
+<p id="error" style="color:red;"></p>
+<p>Total Products: <span id="total-count"></span></p>
+<div id="product-list"></div>
+
+<script>
+  const loading = document.getElementById("loading");
+  const error = document.getElementById("error");
+  const list = document.getElementById("product-list");
+  const total = document.getElementById("total-count");
+
+  loading.innerText = "Loading products...";
+
+  fetch("https://fakestoreapi.com/products") // Change this to wrong URL to test error
+    .then(response => {
+      if (!response.ok) {
+        throw new Error("API Error"); // manually throw error
+      }
+      return response.json();
+    })
+    .then(products => {
+
+      // Sort Low → High
+      products.sort((a, b) => a.price - b.price);
+
+      total.innerText = products.length;
+
+      products.forEach(product => {
+        const div = document.createElement("div");
+        div.innerHTML = `
+          <h3>${product.title}</h3>
+          <img src="${product.image}" width="120">
+          <p>Price: $${product.price}</p>
+          <hr>
+        `;
+        list.appendChild(div);
+      });
+
+      loading.innerText = "";
+    })
+    .catch(err => {
+      loading.innerText = "";
+      error.innerText = "Failed to load products. Please try again.";
+      console.error("Error:", err);
+    });
+</script>
+
+</body>
+</html>
